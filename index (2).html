@@ -1,0 +1,568 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Driver Finac| Controle Inteligente para Motoristas</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background: radial-gradient(circle at 10% 20%, #0a0f1c, #05070f);
+    font-family: 'Inter', sans-serif;
+    color: #eef2ff;
+    padding: 20px 0 40px 0;
+  }
+
+  .container {
+    max-width: 500px;
+    margin: 0 auto;
+    padding: 0 18px;
+  }
+
+  /* header com gradiente e brilho */
+  .header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 24px;
+    padding-top: 8px;
+  }
+  .logo-area {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .logo-icon {
+    background: linear-gradient(135deg, #22c55e, #16a34a);
+    width: 42px;
+    height: 42px;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 8px 20px rgba(34,197,94,0.25);
+  }
+  .logo-icon i {
+    font-size: 24px;
+    color: #0a0f1c;
+  }
+  .header h1 {
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    background: linear-gradient(120deg, #FFFFFF, #a3e9b4);
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+  }
+  .badge {
+    background: rgba(34,197,94,0.2);
+    backdrop-filter: blur(4px);
+    padding: 6px 12px;
+    border-radius: 40px;
+    font-size: 12px;
+    font-weight: 500;
+    border: 1px solid rgba(34,197,94,0.4);
+  }
+
+  /* Cards com glassmorphism + hover 3D sutil */
+  .card {
+    background: rgba(18, 24, 38, 0.75);
+    backdrop-filter: blur(12px);
+    border-radius: 32px;
+    padding: 20px;
+    margin-bottom: 20px;
+    border: 1px solid rgba(255,255,255,0.08);
+    box-shadow: 0 20px 35px -12px rgba(0,0,0,0.4);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 25px 40px -14px rgba(0,0,0,0.5);
+    border-color: rgba(34,197,94,0.3);
+  }
+
+  h3 {
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  h3 i {
+    color: #22c55e;
+    font-size: 20px;
+  }
+
+  input {
+    width: 100%;
+    padding: 14px 16px;
+    border-radius: 24px;
+    border: 1px solid #2a3348;
+    background: #0f1422;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 500;
+    transition: all 0.2s;
+    margin-bottom: 12px;
+    outline: none;
+  }
+  input:focus {
+    border-color: #22c55e;
+    box-shadow: 0 0 0 3px rgba(34,197,94,0.2);
+  }
+
+  button {
+    width: 100%;
+    padding: 14px;
+    border-radius: 32px;
+    border: none;
+    font-weight: 600;
+    font-size: 15px;
+    cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+    background: #2a3448;
+    color: white;
+    margin-top: 4px;
+  }
+  button:active { transform: scale(0.97); }
+
+  .start { background: linear-gradient(95deg, #22c55e, #179c46); color: white; box-shadow: 0 6px 14px rgba(34,197,94,0.3); }
+  .stop { background: linear-gradient(95deg, #ef4444, #b91c1c); box-shadow: 0 6px 14px rgba(239,68,68,0.25); }
+  .edit { background: linear-gradient(95deg, #3b82f6, #2563eb); box-shadow: 0 6px 14px rgba(59,130,246,0.3); }
+
+  /* estatísticas em grid premium */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  .stat {
+    background: rgba(30, 41, 59, 0.6);
+    backdrop-filter: blur(4px);
+    padding: 14px 8px;
+    border-radius: 24px;
+    text-align: center;
+    transition: all 0.2s;
+    border: 1px solid rgba(255,255,255,0.05);
+  }
+  .stat .label {
+    font-size: 13px;
+    opacity: 0.7;
+    margin-bottom: 6px;
+  }
+  .highlight {
+    font-size: 22px;
+    font-weight: 800;
+    background: linear-gradient(135deg, #f0f9ff, #bbf7d0);
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+  }
+
+  /* Simulador resultado */
+  .resultBox {
+    background: linear-gradient(145deg, #1e2a3e, #0f172a);
+    border-radius: 28px;
+    padding: 18px;
+    text-align: center;
+    border: 1px solid rgba(34,197,94,0.5);
+  }
+  .price {
+    font-size: 36px;
+    font-weight: 800;
+    color: #22c55e;
+    text-shadow: 0 0 6px rgba(34,197,94,0.5);
+    margin: 8px 0;
+  }
+  .btnRow {
+    display: flex;
+    gap: 12px;
+    margin-top: 12px;
+  }
+  .btnSmall {
+    flex: 1;
+    padding: 10px;
+    border-radius: 40px;
+    font-weight: 600;
+    background: #2d3a54;
+    color: white;
+  }
+  .copy { background: #3b82f6; }
+  .whats { background: #25D366; color: #0a0f1c; }
+
+  /* jornada timer */
+  .timer-box {
+    background: #00000030;
+    border-radius: 48px;
+    padding: 8px 16px;
+    text-align: center;
+    margin-bottom: 12px;
+  }
+  .timer-box .highlight {
+    font-size: 42px;
+    font-family: monospace;
+    letter-spacing: 3px;
+  }
+
+  /* histórico mensal com badges coloridas */
+  .itemMes {
+    background: rgba(30, 41, 59, 0.7);
+    backdrop-filter: blur(4px);
+    padding: 14px;
+    border-radius: 20px;
+    margin-bottom: 10px;
+    border-left: 6px solid;
+    transition: 0.1s linear;
+  }
+  .verde { border-left-color: #22c55e; background: rgba(34,197,94,0.08); }
+  .amarelo { border-left-color: #eab308; background: rgba(234,179,8,0.08); }
+  .vermelho { border-left-color: #ef4444; background: rgba(239,68,68,0.08); }
+
+  canvas {
+    max-height: 200px;
+    margin: 12px 0;
+  }
+
+  .flex-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 10px;
+  }
+
+  .progress-text {
+    font-size: 14px;
+    background: #1a2233;
+    border-radius: 20px;
+    padding: 8px 12px;
+    text-align: center;
+    margin: 6px 0;
+  }
+
+  hr {
+    border-color: #2a3448;
+    margin: 8px 0;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <div class="logo-area">
+      <div class="logo-icon"><i class="fas fa-car-side"></i></div>
+      <h1>Driver Pro</h1>
+    </div>
+    <div class="badge"><i class="fas fa-chart-line"></i> Inteligência</div>
+  </div>
+
+  <!-- METAS (Card) -->
+  <div class="card">
+    <h3><i class="fas fa-bullseye"></i> Metas inteligentes</h3>
+    <div id="metasDisplay" style="display:none;">
+      <div class="progress-text"><i class="fas fa-calendar-day"></i> Diária: <strong id="metaDiaTxt"></strong></div>
+      <div class="progress-text"><i class="fas fa-calendar-week"></i> Semanal: <strong id="metaSemanaTxt"></strong></div>
+      <div class="progress-text"><i class="fas fa-calendar-alt"></i> Mensal: <strong id="metaMesTxt"></strong></div>
+    </div>
+    <div id="metasInput">
+      <input id="metaDia" type="number" placeholder="Meta diária (R$)" step="10">
+      <input id="metaSemana" type="number" placeholder="Meta semanal (R$)" step="50">
+      <input id="metaMes" type="number" placeholder="Meta mensal (R$)" step="100">
+    </div>
+    <button id="btnMeta" class="edit" onclick="toggleMetas()"><i class="fas fa-save"></i> Salvar Metas</button>
+  </div>
+
+  <!-- CONFIGURAÇÃO -->
+  <div class="card">
+    <h3><i class="fas fa-sliders-h"></i> Tarifa personalizada</h3>
+    <input id="valorKm" type="number" placeholder="R$/KM desejado" step="0.1">
+    <input id="valorHora" type="number" placeholder="R$/Hora desejado" step="1">
+    <button onclick="salvarConfig()"><i class="fas fa-check-circle"></i> Salvar Configuração</button>
+  </div>
+
+  <!-- SIMULADOR PROFISSIONAL -->
+  <div class="card">
+    <h3><i class="fas fa-calculator"></i> Simulador avançado</h3>
+    <input id="simKm" type="number" placeholder="Distância (KM)" step="0.5">
+    <input id="simTempo" type="number" placeholder="Tempo estimado (min)" step="1">
+    <button onclick="simular()"><i class="fas fa-charging-station"></i> Calcular Valor Justo</button>
+    <div id="resultadoSim" style="margin-top:15px;"></div>
+  </div>
+
+  <!-- JORNADA TEMPO REAL -->
+  <div class="card">
+    <h3><i class="fas fa-hourglass-half"></i> Jornada ativa</h3>
+    <div class="timer-box"><span class="highlight" id="tempo">00:00:00</span></div>
+    <button class="start" onclick="iniciar()"><i class="fas fa-play"></i> Iniciar Corrida</button>
+  </div>
+
+  <!-- ENCERRAR JORNADA -->
+  <div class="card">
+    <h3><i class="fas fa-flag-checkered"></i> Encerrar período</h3>
+    <input id="km" type="number" placeholder="KM rodados" step="0.1">
+    <input id="receita" type="number" placeholder="Receita total (R$)" step="10">
+    <input id="custos" type="number" placeholder="Custos (combustível/manutenção)" step="10">
+    <button class="stop" onclick="encerrar()"><i class="fas fa-stop-circle"></i> Encerrar Jornada</button>
+  </div>
+
+  <!-- RESULTADO DINÂMICO -->
+  <div class="card">
+    <h3><i class="fas fa-chart-simple"></i> Desempenho da jornada</h3>
+    <div class="stats">
+      <div class="stat"><span class="label"><i class="fas fa-coins"></i> Lucro líquido</span><div class="highlight" id="lucro">R$ 0,00</div></div>
+      <div class="stat"><span class="label"><i class="fas fa-clock"></i> R$/hora</span><div class="highlight" id="hora">R$ 0,00</div></div>
+      <div class="stat"><span class="label"><i class="fas fa-road"></i> R$/km</span><div class="highlight" id="kmValor">R$ 0,00</div></div>
+      <div class="stat"><span class="label"><i class="fas fa-percent"></i> % Meta Dia</span><div class="highlight" id="meta">0%</div></div>
+    </div>
+  </div>
+
+  <!-- PROGRESSO E GRÁFICO -->
+  <div class="card">
+    <h3><i class="fas fa-chart-line"></i> Evolução acumulada</h3>
+    <div class="flex-row">
+      <div class="progress-text"><i class="fas fa-chart-simple"></i> Semana: <strong id="semana">R$ 0</strong></div>
+      <div class="progress-text"><i class="fas fa-chart-simple"></i> Mês: <strong id="mes">R$ 0</strong></div>
+    </div>
+    <canvas id="grafico" width="400" height="180" style="max-height:180px; width:100%"></canvas>
+    <button class="stop" onclick="finalizarMes()" style="margin-top: 10px;"><i class="fas fa-archive"></i> Finalizar Mês & Resetar</button>
+  </div>
+
+  <!-- HISTÓRICO MENSAL -->
+  <div class="card">
+    <h3><i class="fas fa-history"></i> Histórico de metas mensais</h3>
+    <div id="listaMensal" style="max-height: 260px; overflow-y: auto;"></div>
+  </div>
+</div>
+
+<script>
+  let inicio, timer, chart;
+  let editando = true;
+  let ultimoValor = 0;
+  let jornadaAtiva = false;
+
+  // Helper: carregar dados iniciais
+  function carregarMetasConfig() {
+    let metasSalvas = localStorage.getItem("metas");
+    if (metasSalvas) {
+      let metas = JSON.parse(metasSalvas);
+      if (metas.dia) metaDia.value = metas.dia;
+      if (metas.semana) metaSemana.value = metas.semana;
+      if (metas.mes) metaMes.value = metas.mes;
+      metaDiaTxt.innerText = "R$ " + metas.dia.toFixed(2);
+      metaSemanaTxt.innerText = "R$ " + metas.semana.toFixed(2);
+      metaMesTxt.innerText = "R$ " + metas.mes.toFixed(2);
+      metasInput.style.display = "none";
+      metasDisplay.style.display = "block";
+      btnMeta.innerText = "Editar Metas";
+      editando = false;
+    } else {
+      metasInput.style.display = "block";
+      metasDisplay.style.display = "none";
+      editando = true;
+      btnMeta.innerText = "Salvar Metas";
+    }
+    let configSalva = localStorage.getItem("config");
+    if(configSalva){
+      let cfg = JSON.parse(configSalva);
+      if(cfg.valorKm) valorKm.value = cfg.valorKm;
+      if(cfg.valorHora) valorHora.value = cfg.valorHora;
+    }
+  }
+
+  window.toggleMetas = function() {
+    if (editando) {
+      const metas = {
+        dia: parseFloat(metaDia.value) || 0,
+        semana: parseFloat(metaSemana.value) || 0,
+        mes: parseFloat(metaMes.value) || 0
+      };
+      localStorage.setItem("metas", JSON.stringify(metas));
+      metaDiaTxt.innerText = "R$ " + metas.dia.toFixed(2);
+      metaSemanaTxt.innerText = "R$ " + metas.semana.toFixed(2);
+      metaMesTxt.innerText = "R$ " + metas.mes.toFixed(2);
+      metasInput.style.display = "none";
+      metasDisplay.style.display = "block";
+      btnMeta.innerText = "Editar Metas";
+      editando = false;
+    } else {
+      metasInput.style.display = "block";
+      metasDisplay.style.display = "none";
+      btnMeta.innerText = "Salvar Metas";
+      editando = true;
+    }
+  };
+
+  window.salvarConfig = function() {
+    const config = {
+      valorKm: parseFloat(valorKm.value) || 0,
+      valorHora: parseFloat(valorHora.value) || 0
+    };
+    localStorage.setItem("config", JSON.stringify(config));
+    // feedback sutil
+    let btn = event.target;
+    let original = btn.innerHTML;
+    btn.innerHTML = '<i class="fas fa-check"></i> Salvo!';
+    setTimeout(() => { btn.innerHTML = original; }, 1000);
+  };
+
+  window.simular = function() {
+    let config = JSON.parse(localStorage.getItem("config")) || { valorKm: 1.8, valorHora: 25 };
+    let km = parseFloat(simKm.value) || 0;
+    let tempoMin = parseFloat(simTempo.value) || 0;
+    let horas = tempoMin / 60;
+    let valorIdeal = (km * (config.valorKm || 0)) + (horas * (config.valorHora || 0));
+    if (km < 5 && km > 0) valorIdeal *= 1.2;
+    if (km > 20) valorIdeal *= 0.92;
+    valorIdeal = Math.max(5, Math.ceil(valorIdeal / 5) * 5);
+    ultimoValor = valorIdeal;
+    document.getElementById("resultadoSim").innerHTML = `
+      <div class="resultBox">
+        <div><i class="fas fa-star-of-life"></i> Valor justo sugerido</div>
+        <div class="price">R$ ${valorIdeal.toFixed(2)}</div>
+        <div class="btnRow">
+          <button class="btnSmall copy" onclick="copiarValor()"><i class="fas fa-copy"></i> Copiar</button>
+          <button class="btnSmall whats" onclick="enviarWhats()"><i class="fab fa-whatsapp"></i> WhatsApp</button>
+        </div>
+      </div>
+    `;
+  };
+
+  window.copiarValor = function() { if(ultimoValor){ navigator.clipboard.writeText(`R$ ${ultimoValor.toFixed(2)}`); alert("✅ Valor copiado!"); } };
+  window.enviarWhats = function() { if(ultimoValor){ let msg = `Olá! 👋\n\nO valor da corrida fica em *R$ ${ultimoValor.toFixed(2)}*.\n\nPosso confirmar?`; window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank"); } };
+
+  window.iniciar = function() {
+    if(jornadaAtiva && inicio){
+      clearInterval(timer);
+    }
+    inicio = new Date();
+    jornadaAtiva = true;
+    if(timer) clearInterval(timer);
+    timer = setInterval(() => {
+      let diff = new Date(new Date() - inicio);
+      let horas = String(diff.getUTCHours()).padStart(2,'0');
+      let mins = String(diff.getUTCMinutes()).padStart(2,'0');
+      let segs = String(diff.getUTCSeconds()).padStart(2,'0');
+      tempo.innerText = `${horas}:${mins}:${segs}`;
+    }, 1000);
+  };
+
+  window.encerrar = function() {
+    if(!inicio && !jornadaAtiva){
+      alert("Inicie uma jornada antes de encerrar.");
+      return;
+    }
+    clearInterval(timer);
+    let horas = (new Date() - inicio) / 3600000;
+    let receitaVal = parseFloat(receita.value) || 0;
+    let custosVal = parseFloat(custos.value) || 0;
+    let kmVal = parseFloat(km.value) || 0;
+    let lucroVal = receitaVal - custosVal;
+    let ganhoHora = horas > 0 ? receitaVal / horas : 0;
+    let ganhoKm = kmVal > 0 ? lucroVal / kmVal : 0;
+    let metas = JSON.parse(localStorage.getItem("metas")) || {};
+    let percMeta = metas.dia ? (lucroVal / metas.dia) * 100 : 0;
+    lucro.innerText = "R$ " + lucroVal.toFixed(2);
+    hora.innerText = "R$ " + ganhoHora.toFixed(2);
+    kmValor.innerText = "R$ " + ganhoKm.toFixed(2);
+    meta.innerText = percMeta.toFixed(1) + "%";
+    if(lucroVal > 0 && receitaVal > 0) salvarHistorico(lucroVal);
+    atualizarResumo();
+    atualizarGrafico();
+    jornadaAtiva = false;
+    inicio = null;
+  };
+
+  function salvarHistorico(lucro) {
+    let dados = JSON.parse(localStorage.getItem("dados")) || [];
+    dados.push({ data: new Date(), lucro });
+    localStorage.setItem("dados", JSON.stringify(dados));
+  }
+
+  function atualizarResumo() {
+    let dados = JSON.parse(localStorage.getItem("dados")) || [];
+    let semanaTotal = 0, mesTotal = 0;
+    let hoje = new Date();
+    dados.forEach(d => {
+      let data = new Date(d.data);
+      if ((hoje - data) <= 7*86400000) semanaTotal += d.lucro;
+      if (data.getMonth() === hoje.getMonth() && data.getFullYear() === hoje.getFullYear()) mesTotal += d.lucro;
+    });
+    semana.innerText = "R$ " + semanaTotal.toFixed(2);
+    mes.innerText = "R$ " + mesTotal.toFixed(2);
+  }
+
+  function atualizarGrafico() {
+    let dados = JSON.parse(localStorage.getItem("dados")) || [];
+    let acumulado = [];
+    let soma = 0;
+    dados.forEach(d => { soma += d.lucro; acumulado.push(soma); });
+    let labels = dados.map((_,i)=>`${i+1}`);
+    if (chart) chart.destroy();
+    let ctx = document.getElementById('grafico').getContext('2d');
+    chart = new Chart(ctx, {
+      type: 'line',
+      data: { labels, datasets: [{ label: "Lucro acumulado (R$)", data: acumulado, borderColor: "#22c55e", backgroundColor: "rgba(34,197,94,0.1)", borderWidth: 3, tension: 0.2, fill: true, pointBackgroundColor: "#22c55e", pointRadius: 3 }] },
+      options: { responsive: true, maintainAspectRatio: true, plugins: { legend: { labels: { color: "#cbd5e1" } } } }
+    });
+  }
+
+  window.finalizarMes = function() {
+    let dados = JSON.parse(localStorage.getItem("dados")) || [];
+    let metas = JSON.parse(localStorage.getItem("metas")) || {};
+    let total = dados.reduce((acc, d) => acc + d.lucro, 0);
+    let perc = metas.mes ? (total / metas.mes) * 100 : 0;
+    let historico = JSON.parse(localStorage.getItem("historicoMensal")) || [];
+    let hoje = new Date();
+    let mesAno = ("0"+(hoje.getMonth()+1)).slice(-2)+"/"+hoje.getFullYear();
+    historico.push({ mes: mesAno, lucro: total, meta: metas.mes || 0, percentual: perc });
+    localStorage.setItem("historicoMensal", JSON.stringify(historico));
+    localStorage.removeItem("dados");
+    atualizarResumo();
+    atualizarGrafico();
+    carregarHistoricoMensal();
+    alert("📆 Mês finalizado com sucesso! Histórico salvo.");
+  };
+
+  function carregarHistoricoMensal() {
+    let historico = JSON.parse(localStorage.getItem("historicoMensal")) || [];
+    let container = document.getElementById("listaMensal");
+    container.innerHTML = "";
+    if(historico.length === 0) { container.innerHTML = "<div class='progress-text'>Nenhum mês registrado ainda.</div>"; return; }
+    historico.slice().reverse().forEach(m => {
+      let classe = "vermelho";
+      if (m.percentual >= 100) classe = "verde";
+      else if (m.percentual >= 80) classe = "amarelo";
+      container.innerHTML += `
+        <div class="itemMes ${classe}">
+          <i class="fas fa-calendar-alt"></i> <strong>${m.mes}</strong><br>
+          💰 Lucro: R$ ${m.lucro.toFixed(2)}<br>
+          🎯 Meta: R$ ${m.meta ? m.meta.toFixed(2) : 0}<br>
+          📊 ${m.percentual.toFixed(1)}% da meta
+        </div>
+      `;
+    });
+  }
+
+  // Inicializa tudo
+  carregarMetasConfig();
+  atualizarResumo();
+  atualizarGrafico();
+  carregarHistoricoMensal();
+  // zerar jornada ativa
+  jornadaAtiva = false;
+</script>
+</body>
+</html>
+```
